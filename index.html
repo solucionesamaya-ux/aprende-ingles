@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>English Quest ✨</title>
+<link rel="icon" type="image/png" href="https://cdn.jsdelivr.net/gh/twitter/twemoji@14.0.2/assets/72x72/1f989.png">
+<style>
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font:800 22px system-ui,sans-serif;color:#7c3aed;background:#fbf7ff;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<div id="msg">🦉<br>Cargando English Quest…</div>
+<script>
+// Carga el juego desde Apps Script (siempre la última versión publicada) sin usar la cuenta de Google de quien juega.
+var SERVIDOR = 'https://script.google.com/macros/s/AKfycbzmOppSY5R4p2wyQ-T2KnJ9QJIkScEli2XTvbfeJCkFf3iQ90LDkXT6DjJpr1d0Ub1fLg/exec';
+fetch(SERVIDOR + '?raw=1', { credentials: 'omit' })
+  .then(function (r) { return r.text(); })
+  .then(function (html) {
+    if (html.indexOf('VOC_RAW') < 0) throw new Error('respuesta inesperada');
+    document.open(); document.write(html); document.close();
+  })
+  .catch(function () {
+    document.getElementById('msg').innerHTML = '🦉<br>No se pudo cargar el juego.<br><small>Revisa el internet y recarga la página.</small>';
+  });
+</script>
+</body>
+</html>
