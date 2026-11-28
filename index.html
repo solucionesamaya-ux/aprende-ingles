@@ -2,43 +2,32 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#7c3aed">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="English Quest">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-<title>English Quest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Quest se mudó</title>
+<link rel="icon" type="image/png" href="icon-192.png">
 <style>
-  body{margin:0;min-height:100vh;display:grid;place-items:center;font:800 22px system-ui,sans-serif;color:#7c3aed;background:#fbf7ff;text-align:center;padding:20px}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;font:800 20px system-ui,sans-serif;color:#7c3aed;background:#fbf7ff;text-align:center;padding:20px}
+  a{color:#5b21b6}
 </style>
 </head>
 <body>
-<div id="msg">🦉<br>Cargando English Quest…</div>
+<div>🦉<br>English Quest tiene nueva dirección.<br>Guardando tu progreso…<br><br><small><a id="ir" href="https://aprende-ingles-quest.netlify.app/">aprende-ingles-quest.netlify.app</a></small></div>
 <script>
-// Carga el juego desde Apps Script (siempre la última versión publicada) sin usar la cuenta de Google de quien juega.
+// 1) Sube a la hoja el progreso guardado en este aparato. 2) Lleva a la nueva dirección.
+var NUEVO = 'https://aprende-ingles-quest.netlify.app/';
 var SERVIDOR = 'https://script.google.com/macros/s/AKfycbzmOppSY5R4p2wyQ-T2KnJ9QJIkScEli2XTvbfeJCkFf3iQ90LDkXT6DjJpr1d0Ub1fLg/exec';
-// Etiquetas del ícono: se vuelven a poner después de cargar el juego para que "Agregar a pantalla de inicio" las vea.
-var ICONOS = document.querySelector('head').innerHTML.split('<title>')[0];
-fetch(SERVIDOR + '?raw=1', { credentials: 'omit' })
-  .then(function (r) { return r.text(); })
-  .then(function (html) {
-    if (html.indexOf('VOC_RAW') < 0) throw new Error('respuesta inesperada');
-    document.open(); document.write(html); document.close();
-    var h = document.head || document.getElementsByTagName('head')[0];
-    var tmp = document.createElement('div'); tmp.innerHTML = ICONOS;
-    Array.prototype.slice.call(tmp.children).forEach(function (n) {
-      if (n.getAttribute('charset') || (n.name === 'viewport' && h.querySelector('meta[name=viewport]'))) return;
-      h.appendChild(n);
-    });
-    document.title = 'English Quest';
-  })
-  .catch(function () {
-    document.getElementById('msg').innerHTML = '🦉<br>No se pudo cargar el juego.<br><small>Revisa el internet y recarga la página.</small>';
-  });
+function ir() { location.replace(NUEVO); }
+var lista = [];
+try {
+  var todos = JSON.parse(localStorage.getItem('eq6_players') || '{}');
+  Object.keys(todos).forEach(function (k) { var p = todos[k]; if (p && p.name && p.games > 0) lista.push({ jugador: p.name, avatar: p.avatar, perfil: p }); });
+} catch (e) {}
+if (!lista.length) ir();
+else {
+  setTimeout(ir, 8000); // si no hay internet, igual lo lleva
+  fetch(SERVIDOR, { method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: 'sincronizarPerfiles', args: [lista] }) })
+    .then(ir, ir);
+}
 </script>
 </body>
 </html>
